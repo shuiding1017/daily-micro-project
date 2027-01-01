@@ -38,7 +38,10 @@ jobs:
 
       - name: Generate today's mini project
         env:
-          TARGET_DATE: ${{ inputs.date }}
+          # Use the event payload rather than the `inputs` context: the latter
+          # is only available for workflow_dispatch/reusable workflows, while
+          # this value is simply empty on scheduled runs.
+          TARGET_DATE: ${{ github.event.inputs.date }}
         run: |
           args=()
           if [ -n "$TARGET_DATE" ]; then
@@ -48,7 +51,7 @@ jobs:
 
       - name: Commit and push
         env:
-          TARGET_DATE: ${{ inputs.date }}
+          TARGET_DATE: ${{ github.event.inputs.date }}
         run: |
           git config user.name "$GIT_AUTHOR_NAME"
           git config user.email "$GIT_AUTHOR_EMAIL"
