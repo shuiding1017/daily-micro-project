@@ -23,9 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TZ: Asia/Shanghai
-      GIT_AUTHOR_NAME: "wt070131-star"
+      GIT_AUTHOR_NAME: "shuiding1017"
       GIT_AUTHOR_EMAIL: "wt070131@gmail.com"
-      GIT_COMMITTER_NAME: "wt070131-star"
+      GIT_COMMITTER_NAME: "shuiding1017"
       GIT_COMMITTER_EMAIL: "wt070131@gmail.com"
     steps:
       - name: Checkout
