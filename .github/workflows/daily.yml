@@ -1,0 +1,62 @@
+name: Daily Micro Project
+
+on:
+  schedule:
+    - cron: "0 0 * * *"   # 08:00 UTC+8
+    - cron: "0 12 * * *"  # 20:00 UTC+8, second chance if the morning run was skipped
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Optional date YYYY-MM-DD (default: today in UTC+8)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-micro-project
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Shanghai
+      GIT_AUTHOR_NAME: "wt070131-star"
+      GIT_AUTHOR_EMAIL: "wt070131@gmail.com"
+      GIT_COMMITTER_NAME: "wt070131-star"
+      GIT_COMMITTER_EMAIL: "wt070131@gmail.com"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate today's mini project
+        env:
+          TARGET_DATE: ${{ inputs.date }}
+        run: |
+          args=()
+          if [ -n "$TARGET_DATE" ]; then
+            args+=(--date "$TARGET_DATE")
+          fi
+          python generate.py "${args[@]}"
+
+      - name: Commit and push
+        env:
+          TARGET_DATE: ${{ inputs.date }}
+        run: |
+          git config user.name "$GIT_AUTHOR_NAME"
+          git config user.email "$GIT_AUTHOR_EMAIL"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+            exit 0
+          fi
+          label="${TARGET_DATE:-$(date +%F)}"
+          git commit -m "chore: add mini project for ${label}"
+          git push
