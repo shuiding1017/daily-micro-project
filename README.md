@@ -17,9 +17,6 @@
 ## 每日项目
 
 <!-- PROJECTS:START -->
-| 日期 | 项目 | 简介 |
-| --- | --- | --- |
-| 2027-01-01 | [Caesar Cipher](projects/2027-01-01-caesar-cipher/README.md) | 凯撒密码加解密，支持暴力枚举 26 种位移 |
 <!-- PROJECTS:END -->
 
 ## 本地运行
@@ -71,7 +68,7 @@ python caesar-cipher.py encode "Hello" --shift 3
 ## 注意
 
 - 本项目每天提交的是真实可运行的小项目，不是空提交刷绿；请不要把它改成无意义的空提交。
-- 公开仓库里会显示 workflow 中配置的提交邮箱；本项目使用 GitHub 提供的 `noreply` 邮箱。
+- 公开仓库里会显示 workflow 中配置的提交邮箱；当前配置为该账号已验证的公开邮箱（见 `.github/workflows/daily.yml`）。想换邮箱时同时改 `GIT_AUTHOR_EMAIL` 和 `GIT_COMMITTER_EMAIL`。
 - 定时任务可能因为 GitHub 调度延迟而晚几分钟到几十分钟；极端情况下可能跳过某次运行，20:00 的第二次检查会补上。
 
 ## License
