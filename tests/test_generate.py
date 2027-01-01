@@ -69,6 +69,21 @@ class GenerateTests(unittest.TestCase):
         )
         self.assertEqual(len(list((self.root / "projects").iterdir())), 1)
 
+    def test_index_is_rebuilt_when_project_exists(self):
+        day = gen.EPOCH
+        gen.generate(day, root=self.root, quiet=True)
+        readme_path = self.root / "README.md"
+        text = readme_path.read_text(encoding="utf-8")
+        start = text.index(gen.INDEX_START) + len(gen.INDEX_START)
+        end = text.index(gen.INDEX_END)
+        broken = text[:start] + "\n" + text[end:]
+        readme_path.write_text(broken, encoding="utf-8")
+        self.assertNotIn("](projects/", broken)
+        self.assertIsNone(gen.generate(day, root=self.root, quiet=True))
+        repaired = readme_path.read_text(encoding="utf-8")
+        self.assertIn("](projects/", repaired)
+        self.assertIn(day.isoformat(), repaired)
+
     def test_all_templates_are_registered(self):
         on_disk = {
             path.name for path in (REPO_ROOT / "templates").iterdir() if path.is_dir()

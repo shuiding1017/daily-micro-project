@@ -186,7 +186,7 @@ def _update_index(root: Path, projects_dir: Path) -> None:
     new_text = (
         text[: start + len(INDEX_START)] + "\n" + table + "\n" + text[end:]
     )
-    readme_path.write_text(new_text, encoding="utf-8")
+    readme_path.write_text(new_text, encoding="utf-8", newline="\n")
 
 
 def generate(day: date, root: Path | None = None, quiet: bool = False) -> Path | None:
@@ -199,8 +199,11 @@ def generate(day: date, root: Path | None = None, quiet: bool = False) -> Path |
     root = Path(root) if root is not None else ROOT
     projects_dir = root / "projects"
     if existing_projects(projects_dir, day):
+        # The index is derived data; refresh it even when there is no new
+        # project, so a stale or accidentally cleared table repairs itself.
+        _update_index(root, projects_dir)
         if not quiet:
-            print(f"{day.isoformat()}: project already exists, nothing to do")
+            print(f"{day.isoformat()}: project already exists, index refreshed")
         return None
 
     template = template_for(day)
@@ -238,7 +241,7 @@ def generate(day: date, root: Path | None = None, quiet: bool = False) -> Path |
         }
         for placeholder, value in replacements.items():
             readme = readme.replace(placeholder, value)
-        (project_dir / "README.md").write_text(readme, encoding="utf-8")
+        (project_dir / "README.md").write_text(readme, encoding="utf-8", newline="\n")
         _update_index(root, projects_dir)
     except Exception:
         shutil.rmtree(project_dir, ignore_errors=True)
